@@ -1,0 +1,21 @@
+node_modules
+dist
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# Local tooling and design references
+.playwright-cli/
+.workbuddysec/
+references/
+
+# Reference screenshots from real product workflows
+public/assets/iworkmate/
+
+# Logs and local caches
+*.log
+.cache/

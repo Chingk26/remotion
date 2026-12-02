@@ -1,0 +1,100 @@
+{
+  "name": "2.5D Layered Motion Starter Pack",
+  "version": 1,
+  "createdAt": "2026-12-01",
+  "root": "assets/motion-2-5d",
+  "usage": {
+    "backgrounds": "远景底图，可做缓慢推拉、视差和局部裁切。",
+    "cards": "中景悬浮界面，可旋转、倾斜、分组穿行；均来自本项目真实模板。",
+    "foreground": "近景矢量元素，可独立缩放、旋转和错位运动。",
+    "linkedAssets": "原有素材的引用，不重复复制文件。"
+  },
+  "backgrounds": [
+    {
+      "path": "backgrounds/pastel-geometric-steve-johnson.jpg",
+      "dimensions": [1920, 1080],
+      "title": "Abstract 3D Render of Pastel Geometric Shapes",
+      "author": "Steve A Johnson",
+      "source": "https://www.pexels.com/photo/abstract-3d-render-of-pastel-geometric-shapes-29474097/",
+      "license": "Pexels License",
+      "sourceDimensions": [7680, 4320]
+    },
+    {
+      "path": "backgrounds/pastel-pink-gray-steve-johnson.jpg",
+      "dimensions": [1920, 1280],
+      "title": "Geometric Abstract 3D Render in Pastel Colors",
+      "author": "Steve A Johnson",
+      "source": "https://www.pexels.com/photo/geometric-abstract-3d-render-in-pastel-colors-28947860/",
+      "license": "Pexels License",
+      "sourceDimensions": [4500, 3000]
+    },
+    {
+      "path": "backgrounds/futuristic-pastel-steve-johnson.jpg",
+      "dimensions": [1920, 1080],
+      "title": "Futuristic Abstract 3D Render with Soft Pastels",
+      "author": "Steve A Johnson",
+      "source": "https://www.pexels.com/photo/futuristic-abstract-3d-render-with-soft-pastels-29463245/",
+      "license": "Pexels License",
+      "sourceDimensions": [7680, 4320]
+    }
+  ],
+  "cards": [
+    {
+      "path": "cards/title-icon-reveal-060.png",
+      "dimensions": [1920, 1080],
+      "source": "Project-generated TitleIconReveal frame 60",
+      "embeddedAssets": ["Pexels gradient-light-codioful", "Lucide sparkles", "Noto Sans SC"]
+    },
+    {
+      "path": "cards/text-lines-reveal-090.png",
+      "dimensions": [1920, 1080],
+      "source": "Project-generated TextLinesReveal frame 90",
+      "embeddedAssets": ["Noto Sans SC"]
+    },
+    {
+      "path": "cards/image-title-reveal-090.png",
+      "dimensions": [1920, 1080],
+      "source": "Project-generated ImageTitleReveal frame 90",
+      "embeddedAssets": ["Pexels paper-layers-valentin-ivantsov", "Noto Sans SC"]
+    },
+    {
+      "path": "cards/logo-outro-reveal-090.png",
+      "dimensions": [1920, 1080],
+      "source": "Project-generated LogoOutroReveal frame 90",
+      "embeddedAssets": ["Lucide layers", "Noto Sans SC"]
+    }
+  ],
+  "foreground": {
+    "files": [
+      "foreground/sparkles.svg",
+      "foreground/layers.svg",
+      "foreground/palette.svg",
+      "foreground/code.svg",
+      "foreground/camera.svg",
+      "foreground/image.svg"
+    ],
+    "author": "Lucide contributors",
+    "source": "https://github.com/lucide-icons/lucide",
+    "license": "ISC and MIT",
+    "licenseFile": "assets/_licenses/Lucide-LICENSE.txt"
+  },
+  "linkedAssets": {
+    "additionalBackgrounds": [
+      "assets/images/stock/gradient-light-codioful.jpg",
+      "assets/images/stock/paper-layers-valentin-ivantsov.jpg",
+      "assets/images/stock/workspace-pramod-tiwari.jpg"
+    ],
+    "suggestedSfx": [
+      "assets/audio/sfx/fast-whoosh-transition.mp3",
+      "assets/audio/sfx/arrow-whoosh.mp3",
+      "assets/audio/sfx/air-woosh.mp3",
+      "assets/audio/sfx/explainer-light-pop.mp3",
+      "assets/audio/sfx/magic-sparkle-whoosh.mp3"
+    ]
+  },
+  "licenseNotes": [
+    "Pexels assets are for use within motion projects; do not sell or redistribute unaltered copies as stock assets.",
+    "Project-generated cards retain the licenses of their embedded fonts, icons and photographs.",
+    "Third-party source URLs and license notes are also recorded in assets/_sources.csv."
+  ]
+}

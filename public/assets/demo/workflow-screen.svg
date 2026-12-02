@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="160" y1="80" x2="1760" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FAFF"/>
+      <stop offset="0.55" stop-color="#EEF3FF"/>
+      <stop offset="1" stop-color="#E7F8F1"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="1710" y1="176" x2="1370" y2="756" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3157D5"/>
+      <stop offset="1" stop-color="#49A98C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <circle cx="1660" cy="160" r="340" fill="#3157D5" fill-opacity="0.08"/>
+  <circle cx="1820" cy="870" r="270" fill="#49A98C" fill-opacity="0.1"/>
+  <rect x="96" y="88" width="1728" height="904" rx="34" fill="white" fill-opacity="0.86" stroke="#DCE4F2" stroke-width="3"/>
+  <rect x="96" y="88" width="1728" height="86" rx="34" fill="white"/>
+  <rect x="96" y="140" width="1728" height="34" fill="white"/>
+  <circle cx="154" cy="131" r="10" fill="#FF8A7A"/>
+  <circle cx="190" cy="131" r="10" fill="#F5C96A"/>
+  <circle cx="226" cy="131" r="10" fill="#72CDA9"/>
+  <rect x="286" y="115" width="300" height="32" rx="16" fill="#EDF1F8"/>
+  <rect x="106" y="174" width="312" height="808" fill="#F7F9FD"/>
+  <rect x="148" y="232" width="220" height="38" rx="19" fill="#3157D5" fill-opacity="0.14"/>
+  <rect x="148" y="330" width="212" height="28" rx="14" fill="#C8D3E5"/>
+  <rect x="148" y="392" width="176" height="28" rx="14" fill="#D9E1EE"/>
+  <rect x="148" y="454" width="196" height="28" rx="14" fill="#D9E1EE"/>
+  <rect x="148" y="516" width="156" height="28" rx="14" fill="#D9E1EE"/>
+  <rect x="148" y="818" width="220" height="82" rx="24" fill="url(#accent)" fill-opacity="0.16"/>
+  <rect x="478" y="232" width="580" height="58" rx="20" fill="#17233F"/>
+  <rect x="478" y="322" width="420" height="24" rx="12" fill="#B8C4D9"/>
+  <rect x="478" y="374" width="636" height="292" rx="26" fill="white" stroke="#DDE5F2" stroke-width="2"/>
+  <rect x="510" y="408" width="216" height="26" rx="13" fill="#3157D5" fill-opacity="0.7"/>
+  <rect x="510" y="468" width="530" height="20" rx="10" fill="#D8E0EE"/>
+  <rect x="510" y="508" width="486" height="20" rx="10" fill="#E2E8F2"/>
+  <rect x="510" y="548" width="374" height="20" rx="10" fill="#E2E8F2"/>
+  <rect x="510" y="602" width="188" height="40" rx="20" fill="#49A98C" fill-opacity="0.9"/>
+  <rect x="1188" y="232" width="580" height="698" rx="30" fill="white" stroke="#DDE5F2" stroke-width="2"/>
+  <rect x="1228" y="276" width="498" height="280" rx="22" fill="url(#accent)" fill-opacity="0.14"/>
+  <circle cx="1477" cy="416" r="74" fill="url(#accent)" fill-opacity="0.45"/>
+  <rect x="1228" y="596" width="498" height="26" rx="13" fill="#C9D4E6"/>
+  <rect x="1228" y="644" width="404" height="20" rx="10" fill="#DFE6F1"/>
+  <rect x="1228" y="684" width="458" height="20" rx="10" fill="#DFE6F1"/>
+  <rect x="1228" y="756" width="240" height="54" rx="27" fill="#3157D5"/>
+  <text x="760" y="840" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#65718A" text-anchor="middle">WORKFLOW DEMO</text>
+</svg>

@@ -1,0 +1,77 @@
+{
+  "name": "Obsidian Gold Art Deco Pack",
+  "version": 1,
+  "createdAt": "2026-12-01",
+  "root": "assets/art-deco",
+  "palette": {
+    "obsidian": "#0B0B0B",
+    "charcoal": "#171717",
+    "champagneGold": "#D9B878",
+    "antiqueGold": "#A77C3D",
+    "ivory": "#F4EBDD"
+  },
+  "backgrounds": [
+    {
+      "path": "backgrounds/black-marble-tirachard-kumtanom.jpg",
+      "dimensions": [1920, 1282],
+      "title": "Gray Surface",
+      "usage": "黑曜石底图、Logo 背景、金框标题场景",
+      "author": "Tirachard Kumtanom",
+      "source": "https://www.pexels.com/photo/gray-surface-450055/",
+      "license": "Pexels License",
+      "sourceDimensions": [6016, 4016]
+    },
+    {
+      "path": "backgrounds/gold-foil-jan-kopriva.jpg",
+      "dimensions": [1920, 1281],
+      "title": "Golden Wrapping Paper In Close Up View",
+      "usage": "金属材质、局部裁切、反光层与豪华转场",
+      "author": "Jan Kopřiva",
+      "source": "https://www.pexels.com/photo/golden-wrapping-paper-in-close-up-view-6638269/",
+      "license": "Pexels License",
+      "sourceDimensions": [7952, 5304]
+    },
+    {
+      "path": "backgrounds/black-satin-tamanna-rumee.jpg",
+      "dimensions": [1920, 1280],
+      "title": "A Black Satin Fabric",
+      "usage": "黑色绸缎背景、慢镜头与柔和高光",
+      "author": "Tamanna Rumee",
+      "source": "https://www.pexels.com/photo/a-black-satin-fabric-8007352/",
+      "license": "Pexels License",
+      "sourceDimensions": [5184, 3456]
+    }
+  ],
+  "vectors": {
+    "files": [
+      "vectors/deco-double-frame.svg",
+      "vectors/deco-sunburst.svg",
+      "vectors/deco-fan.svg",
+      "vectors/deco-divider.svg"
+    ],
+    "usage": "独立描边、旋转、遮罩揭示、框线生长和前后景分层。",
+    "author": "动效库 project",
+    "source": "Project-generated original assets",
+    "license": "Project-generated original"
+  },
+  "font": {
+    "family": "Noto Serif SC Variable",
+    "format": "Variable WOFF2 subsets with wght.css",
+    "stylesheet": "fonts/noto-serif-sc/package/wght.css",
+    "licenseFile": "fonts/noto-serif-sc/package/LICENSE",
+    "source": "https://www.npmjs.com/package/@fontsource-variable/noto-serif-sc",
+    "packageVersion": "5.3.1",
+    "license": "SIL Open Font License 1.1"
+  },
+  "linkedSfx": [
+    "assets/audio/sfx/magic-sparkle-whoosh.mp3",
+    "assets/audio/sfx/air-woosh.mp3",
+    "assets/audio/sfx/fast-whoosh-transition.mp3",
+    "assets/audio/sfx/explainer-light-pop.mp3"
+  ],
+  "licenseNotes": [
+    "Pexels photos are for use within motion projects; do not sell or redistribute unaltered copies as stock assets.",
+    "Art Deco SVGs are original project-generated decorations and require no external attribution.",
+    "The font remains under SIL OFL 1.1; retain the included LICENSE file."
+  ]
+}
