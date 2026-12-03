@@ -19,3 +19,6 @@ public/assets/iworkmate/
 # Logs and local caches
 *.log
 .cache/
+
+# Build output
+build/

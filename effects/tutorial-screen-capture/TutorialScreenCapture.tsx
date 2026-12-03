@@ -9,7 +9,6 @@ import {
   interpolate,
   staticFile,
   useCurrentFrame,
-  useVideoConfig,
 } from "remotion";
 import type {
   TutorialCallout,
@@ -192,7 +191,6 @@ const BrowserStage: React.FC<{
   mutedColor: string;
 }> = ({chapter, index, accentColor, inkColor, mutedColor}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
   const reveal = enter(frame, 10 + index * 2, 30);
   const scale = interpolate(reveal, [0, 1], [0.985, 1], clamp);
 
@@ -353,9 +351,11 @@ const Callout: React.FC<{
   }
 
   const from = callout.from;
-  const to = callout.to ?? Number.POSITIVE_INFINITY;
   const enterProgress = enter(frame, from, 18);
-  const exitProgress = interpolate(frame, [to - 12, to], [0, 1], clamp);
+  const exitProgress =
+    callout.to === undefined
+      ? 0
+      : interpolate(frame, [callout.to - 12, callout.to], [0, 1], clamp);
   const opacity = Math.max(0, enterProgress - exitProgress);
 
   const cursor = callout.cursor;
