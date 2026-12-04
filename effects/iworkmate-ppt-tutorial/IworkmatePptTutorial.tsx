@@ -18,10 +18,25 @@ import type {
   IworkmateTutorialStep,
   AnnotationSpec,
 } from "./presets";
+import {PromptCardScene, PromptZoomScene} from "./promptZoom";
+import {SubtitleLayer, VoiceoverLayer} from "./voiceover";
 
 const clamp = {
   extrapolateLeft: "clamp" as const,
   extrapolateRight: "clamp" as const,
+};
+
+type CursorMove = {
+  x: number;
+  y: number;
+  start: number;
+  end: number;
+  click: number;
+};
+
+type ScreenState = {
+  src: string;
+  from: number;
 };
 
 const SCENES = [
@@ -31,11 +46,12 @@ const SCENES = [
   {from: 480, duration: 210},
   {from: 690, duration: 360},
   {from: 1050, duration: 300},
-  {from: 1350, duration: 450},
-  {from: 1800, duration: 300},
+  {from: 1350, duration: 180},
+  {from: 1530, duration: 450},
+  {from: 1980, duration: 300},
 ];
 
-const useNotoSansSc = () => {
+export const useNotoSansSc = () => {
   const [handle] = useState(() => delayRender("Loading tutorial font"));
 
   useEffect(() => {
@@ -84,43 +100,46 @@ const PointerIcon: React.FC<{color: string}> = ({color}) => (
   <svg width="42" height="50" viewBox="0 0 42 50" fill="none">
     <path
       d="M6 4L34 29L22 30L17 43L6 4Z"
-      fill="#FFFFFF"
-      stroke={color}
-      strokeWidth="3"
+      fill={color}
+      stroke="#FFFFFF"
+      strokeWidth="2.4"
       strokeLinejoin="round"
     />
   </svg>
 );
 
-const Brand: React.FC<{productName: string; accentColor: string; textColor: string}> = ({
-  productName,
-  accentColor,
-  textColor,
-}) => (
-  <div style={{display: "flex", alignItems: "center", gap: 13}}>
-    <div
-      style={{
-        width: 48,
-        height: 48,
-        borderRadius: 15,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#FFFFFF",
-        border: "1px solid rgba(49,87,213,0.12)",
-        boxShadow: "0 10px 28px rgba(52,72,130,0.10)",
-      }}
-    >
-      <SparkIcon color={accentColor} />
-    </div>
-    <div>
-      <div style={{color: textColor, fontSize: 25, fontWeight: 760, letterSpacing: -0.6}}>{productName}</div>
-      <div style={{color: "#72809D", fontSize: 11, fontWeight: 650, letterSpacing: 2.6, marginTop: 1}}>PPT WORKFLOW</div>
+export const Brand: React.FC<{
+  productName: string;
+  accentColor: string;
+  textColor: string;
+  /** 封面用：在 iWorkMate logo 左侧并排上海电气 logo */
+  partner?: boolean;
+}> = ({productName, textColor, partner = false}) => (
+  <div style={{display: "flex", alignItems: "center", gap: 20}}>
+    {partner ? (
+      <>
+        <Img
+          src={staticFile("assets/logos/shanghai-electric.png")}
+          alt="上海电气"
+          style={{height: 46, width: "auto", display: "block"}}
+        />
+        <div style={{width: 1, height: 42, backgroundColor: "rgba(75,96,150,0.18)"}} />
+      </>
+    ) : null}
+    <div style={{display: "flex", alignItems: "center", gap: 15}}>
+      <Img
+        src={staticFile("assets/logos/iworkmate.png")}
+        alt={productName}
+        style={{height: 31, width: "auto", display: "block"}}
+      />
+      <div style={{width: 1, height: 26, backgroundColor: "rgba(75,96,150,0.16)"}} />
+      <div style={{color: textColor, fontSize: 11, fontWeight: 650, letterSpacing: 2.6, opacity: 0.55}}>
+        PPT WORKFLOW
+      </div>
     </div>
   </div>
 );
-
-const TutorialBackground: React.FC<{
+export const TutorialBackground: React.FC<{
   backgroundColor: string;
   accentColor: string;
   secondaryColor: string;
@@ -172,13 +191,13 @@ const TutorialBackground: React.FC<{
   );
 };
 
-const SceneProgress: React.FC<{
+export const SceneProgress: React.FC<{
   active: number;
   accentColor: string;
 }> = ({active, accentColor}) => (
   <div style={{display: "flex", alignItems: "center", gap: 16}}>
     <span style={{fontSize: 13, color: "#72809D", fontWeight: 650, letterSpacing: 1.5}}>
-      {String(active + 1).padStart(2, "0")} / 08
+      {String(active + 1).padStart(2, "0")} / 09
     </span>
     <div style={{display: "flex", gap: 6}}>
       {SCENES.map((scene, index) => (
@@ -204,19 +223,23 @@ const SceneShell: React.FC<{
   productName: string;
   accentColor: string;
   textColor: string;
-}> = ({children, index, duration, productName, accentColor, textColor}) => {
+  fade?: boolean;
+  partner?: boolean;
+}> = ({children, index, duration, productName, accentColor, textColor, fade = true, partner = false}) => {
   const frame = useCurrentFrame();
-  const opacity = interpolate(
-    frame,
-    [0, 10, Math.max(11, duration - 10), duration - 1],
-    [0, 1, 1, 0.12],
-    clamp,
-  );
+  const opacity = fade
+    ? interpolate(
+        frame,
+        [0, 10, Math.max(11, duration - 10), duration - 1],
+        [0, 1, 1, 0.12],
+        clamp,
+      )
+    : 1;
 
   return (
     <AbsoluteFill style={{opacity, perspective: 1800, perspectiveOrigin: "58% 45%"}}>
       <div style={{position: "absolute", left: 64, top: 38}}>
-        <Brand productName={productName} accentColor={accentColor} textColor={textColor} />
+        <Brand productName={productName} accentColor={accentColor} textColor={textColor} partner={partner} />
       </div>
       <div style={{position: "absolute", right: 64, top: 58}}>
         <SceneProgress active={index} accentColor={accentColor} />
@@ -295,7 +318,6 @@ const Callout: React.FC<{spec: AnnotationSpec; accentColor: string}> = ({spec, a
   const frame = useCurrentFrame();
   const enter = interpolate(frame, [spec.from, spec.from + 12], [0, 1], clamp);
   const exit = spec.to === undefined ? 1 : interpolate(frame, [spec.to - 10, spec.to], [1, 0], clamp);
-  const pulse = 1 + Math.sin(Math.max(0, frame - spec.from) / 9) * 0.008;
 
   return (
     <div
@@ -305,12 +327,11 @@ const Callout: React.FC<{spec: AnnotationSpec; accentColor: string}> = ({spec, a
         top: `${spec.y}%`,
         width: `${spec.width}%`,
         height: `${spec.height}%`,
-        border: `3px solid ${accentColor}`,
-        borderRadius: 12,
-        backgroundColor: `${accentColor}0A`,
-        boxShadow: `0 0 0 6px ${accentColor}16, 0 10px 28px ${accentColor}18`,
+        border: `2.5px solid ${accentColor}`,
+        borderRadius: 10,
+        backgroundColor: `${accentColor}0D`,
+        boxShadow: `0 0 0 4px ${accentColor}12`,
         opacity: enter * exit,
-        transform: `scale(${pulse})`,
         pointerEvents: "none",
       }}
     >
@@ -318,17 +339,18 @@ const Callout: React.FC<{spec: AnnotationSpec; accentColor: string}> = ({spec, a
         <div
           style={{
             position: "absolute",
-            left: -3,
-            top: -42,
-            padding: "7px 13px",
-            borderRadius: 9,
+            left: spec.labelAlign === "right" ? "auto" : -2,
+            right: spec.labelAlign === "right" ? -2 : "auto",
+            top: -38,
+            padding: "8px 14px",
+            borderRadius: 10,
             color: "#FFFFFF",
             backgroundColor: accentColor,
-            fontSize: 15,
+            fontSize: 16,
             lineHeight: 1,
-            fontWeight: 650,
+            fontWeight: 700,
             whiteSpace: "nowrap",
-            boxShadow: `0 8px 20px ${accentColor}30`,
+            boxShadow: `0 8px 20px ${accentColor}33`,
           }}
         >
           {spec.label}
@@ -339,26 +361,42 @@ const Callout: React.FC<{spec: AnnotationSpec; accentColor: string}> = ({spec, a
 };
 
 const Cursor: React.FC<{
-  targetX: number;
-  targetY: number;
-  startFrame: number;
-  endFrame: number;
-  clickFrame: number;
+  moves: CursorMove[];
   accentColor: string;
-}> = ({targetX, targetY, startFrame, endFrame, clickFrame, accentColor}) => {
+}> = ({moves, accentColor}) => {
   const frame = useCurrentFrame();
-  const x = interpolate(frame, [startFrame, endFrame], [91, targetX], {
-    ...clamp,
-    easing: Easing.inOut(Easing.cubic),
+  const first = moves[0];
+  const last = moves[moves.length - 1];
+  let x = 91;
+  let y = 86;
+
+  moves.forEach((move, index) => {
+    if (frame < move.start) {
+      return;
+    }
+
+    const previous = index === 0 ? {x: 91, y: 86} : moves[index - 1];
+    x = interpolate(frame, [move.start, move.end], [previous.x, move.x], {
+      ...clamp,
+      easing: Easing.inOut(Easing.cubic),
+    });
+    y = interpolate(frame, [move.start, move.end], [previous.y, move.y], {
+      ...clamp,
+      easing: Easing.inOut(Easing.cubic),
+    });
   });
-  const y = interpolate(frame, [startFrame, endFrame], [86, targetY], {
-    ...clamp,
-    easing: Easing.inOut(Easing.cubic),
-  });
-  const opacity = interpolate(frame, [startFrame - 8, startFrame], [0, 1], clamp);
-  const clickScale = interpolate(frame, [clickFrame - 3, clickFrame, clickFrame + 6], [1, 0.8, 1], clamp);
-  const ringOpacity = interpolate(frame, [clickFrame, clickFrame + 3, clickFrame + 20], [0, 0.65, 0], clamp);
-  const ringScale = interpolate(frame, [clickFrame, clickFrame + 20], [0.35, 1.8], clamp);
+
+  const opacity = interpolate(
+    frame,
+    [first.start - 8, first.start, last.click + 24, last.click + 34],
+    [0, 1, 1, 0],
+    clamp,
+  );
+  const clickScale = moves.reduce(
+    (scale, move) =>
+      scale * interpolate(frame, [move.click - 3, move.click, move.click + 6], [1, 0.8, 1], clamp),
+    1,
+  );
 
   return (
     <div
@@ -370,53 +408,241 @@ const Cursor: React.FC<{
         height: 54,
         opacity,
         transform: `scale(${clickScale})`,
+        transformOrigin: "6px 4px",
         filter: "drop-shadow(0 6px 8px rgba(31,45,85,0.25))",
         pointerEvents: "none",
+        zIndex: 8,
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          left: -18,
-          top: -18,
-          width: 58,
-          height: 58,
-          borderRadius: "50%",
-          border: `3px solid ${accentColor}`,
-          opacity: ringOpacity,
-          transform: `scale(${ringScale})`,
-        }}
-      />
+      {moves.map((move) => {
+        const ringOpacity = interpolate(frame, [move.click, move.click + 3, move.click + 20], [0, 0.65, 0], clamp);
+        const ringScale = interpolate(frame, [move.click, move.click + 20], [0.35, 1.8], clamp);
+        return (
+          <div
+            key={move.click}
+            style={{
+              position: "absolute",
+              left: -18,
+              top: -18,
+              width: 58,
+              height: 58,
+              borderRadius: "50%",
+              border: `3px solid ${accentColor}`,
+              opacity: ringOpacity,
+              transform: `scale(${ringScale})`,
+            }}
+          />
+        );
+      })}
       <PointerIcon color={accentColor} />
     </div>
   );
 };
 
-const BrowserCard: React.FC<{
+const ProductOverlay: React.FC<{
+  kind: "template" | "prompt" | "generating";
+  from: number;
+  accentColor: string;
+}> = ({kind, from, accentColor}) => {
+  const frame = useCurrentFrame();
+  const open = interpolate(frame, [from, from + 8], [0, 1], clamp);
+
+  if (kind === "template") {
+    const templates = [
+      {name: "自动", colors: ["#F3F4F6", "#E5E7EB"]},
+      {name: "上海电气新版汇报模板", colors: ["#D7EAE2", "#B9D8EE"]},
+      {name: "通用", colors: ["#E5E9FF", "#C9D4FF"]},
+      {name: "商务咨询", colors: ["#17202B", "#273444"]},
+      {name: "学术", colors: ["#F2F1EB", "#E4E1D5"]},
+      {name: "投资分析", colors: ["#E2F3F1", "#C8E3EF"]},
+      {name: "红色政务", colors: ["#C94438", "#E2725F"]},
+      {name: "个人介绍", colors: ["#FCE8E3", "#F5D4D1"]},
+    ];
+
+    return (
+      <div
+        style={{
+          position: "absolute",
+          left: "23.1%",
+          top: "39.1%",
+          width: "47.4%",
+          padding: 16,
+          borderRadius: 14,
+          backgroundColor: "#FFFFFF",
+          border: "1px solid #E2E6EC",
+          boxShadow: "0 18px 42px rgba(31,41,55,0.16)",
+          opacity: open,
+          transform: `translateY(${(1 - open) * 6}px)`,
+          zIndex: 3,
+        }}
+      >
+        <div style={{display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 13}}>
+          <span style={{color: "#30343B", fontSize: 17, fontWeight: 650}}>选择模板</span>
+          <span style={{color: "#9298A3", fontSize: 12}}>8 个模板</span>
+        </div>
+        <div style={{display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12}}>
+          {templates.map((template, index) => (
+            <div key={template.name}>
+              <div
+                style={{
+                  position: "relative",
+                  height: 64,
+                  borderRadius: 7,
+                  background: `linear-gradient(135deg, ${template.colors[0]}, ${template.colors[1]})`,
+                  border: index === 1 ? `2px solid ${accentColor}` : "1px solid #E5E7EB",
+                  boxShadow: index === 1 ? `0 0 0 3px ${accentColor}14` : "none",
+                }}
+              >
+                <div style={{position: "absolute", left: 10, top: 11, width: "52%", height: 5, borderRadius: 4, backgroundColor: index === 3 ? "#D7E66A" : "rgba(70,85,110,0.20)"}} />
+                <div style={{position: "absolute", left: 10, top: 24, width: "72%", height: 4, borderRadius: 4, backgroundColor: index === 3 ? "rgba(255,255,255,0.24)" : "rgba(70,85,110,0.12)"}} />
+                {index === 1 ? (
+                  <div style={{position: "absolute", right: 6, top: 6, width: 18, height: 18, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: accentColor}}>
+                    <CheckIcon size={12} />
+                  </div>
+                ) : null}
+              </div>
+              <div style={{marginTop: 7, color: index === 1 ? accentColor : "#565D68", fontSize: 11, lineHeight: 1.35, fontWeight: index === 1 ? 650 : 500}}>
+                {template.name}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "prompt") {
+    const lines = [
+      "做一份《2027 年度部门预算评审汇报》PPT，面向集团管理层，共 10 页。",
+      "1. 封面：2027 年度部门预算评审汇报",
+      "2. 2026 年预算执行回顾：执行率 98.6%，节约 120 万元",
+      "3. 2027 年预算总盘子：1.28 亿元，同比增长 6.8%",
+      "4. 支出结构：人员、采购、研发、运维四类占比",
+      "5. 重点投入：智能制造改造、数据治理与报表自动化",
+      "6. 成本控制措施：集中采购、预算刚性、供应商优化",
+      "7. 风险与应对：价格波动、项目延期、人才流失",
+      "8. 关键里程碑与下一步计划",
+      "要求：按所选模板统一风格排版，图表优先，少用大段文字。",
+    ];
+
+    return (
+      <div
+        style={{
+          position: "absolute",
+          left: "21.85%",
+          top: "17.3%",
+          width: "49%",
+          height: "56.4%",
+          padding: "16px 18px 14px",
+          borderRadius: 18,
+          backgroundColor: "#FFFFFF",
+          border: "1px solid #E4E7EC",
+          boxShadow: "0 8px 24px rgba(31,41,55,0.06)",
+          color: "#4B515C",
+          zIndex: 3,
+        }}
+      >
+        <div style={{display: "inline-flex", alignItems: "center", gap: 7, padding: "5px 9px", borderRadius: 6, backgroundColor: "#F5F6F8", color: "#59606C", fontSize: 12, fontWeight: 600}}>
+          <span style={{color: "#9B6B43"}}>▰</span> 演示文稿制作 <span style={{color: "#A3A8B0", marginLeft: 5}}>×</span>
+        </div>
+        <div style={{marginTop: 12, height: 286, overflow: "hidden", fontSize: 12.5, lineHeight: 1.72, fontWeight: 450}}>
+          {lines.map((line, index) => {
+            const visible = interpolate(frame, [22 + index * 13, 28 + index * 13], [0, 1], clamp);
+            return <div key={line} style={{opacity: visible}}>{line}</div>;
+          })}
+        </div>
+        <div style={{position: "absolute", left: 18, right: 18, bottom: 14, display: "flex", alignItems: "center", gap: 9, color: "#737984", fontSize: 11.5}}>
+          <span style={{padding: "6px 8px", border: "1px solid #E5E7EB", borderRadius: 6}}>页数&nbsp; 10 页⌄</span>
+          <span style={{padding: "6px 8px", border: "1px solid #E5E7EB", borderRadius: 6}}>模板&nbsp; 上海电气新版汇报模板⌄</span>
+          <div style={{marginLeft: "auto", width: 34, height: 34, borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "#292D33", color: "#FFFFFF", fontSize: 20}}>➤</div>
+        </div>
+      </div>
+    );
+  }
+
+  const labels = ["理解需求", "拆分 10 页大纲", "配置图表与数据", "逐页生成内容", "检查版式与页数"];
+  const active = Math.min(labels.length - 1, Math.max(0, Math.floor((frame - 36) / 43)));
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: "21.85%",
+        top: "17.3%",
+        width: "49%",
+        minHeight: "48%",
+        padding: 20,
+        borderRadius: 18,
+        backgroundColor: "#FFFFFF",
+        border: "1px solid #E4E7EC",
+        boxShadow: "0 8px 24px rgba(31,41,55,0.06)",
+        opacity: open,
+        zIndex: 3,
+      }}
+    >
+      <div style={{padding: "13px 15px", borderRadius: 10, backgroundColor: "#F5F6F8", color: "#4B515C", fontSize: 14, lineHeight: 1.55}}>
+        做一份《2027 年度部门预算评审汇报》PPT，面向集团管理层，共 10 页。
+      </div>
+      <div style={{display: "flex", alignItems: "center", gap: 9, margin: "20px 0 15px", color: "#30343B", fontSize: 16, fontWeight: 650}}>
+        <SparkIcon size={22} color={accentColor} /> iWorkMate 正在生成演示文稿
+      </div>
+      <div style={{display: "flex", flexDirection: "column", gap: 8}}>
+        {labels.map((label, index) => {
+          const done = index < active;
+          const current = index === active;
+          return (
+            <div key={label} style={{display: "flex", alignItems: "center", gap: 11, height: 38, padding: "0 11px", borderRadius: 8, backgroundColor: current ? "#F3F6FF" : "transparent", color: done || current ? accentColor : "#9298A3", fontSize: 13.5, fontWeight: current ? 650 : 500}}>
+              <div style={{width: 20, height: 20, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: done ? accentColor : current ? `${accentColor}18` : "#EEF0F3", border: current ? `1.5px solid ${accentColor}` : "none"}}>
+                {done ? <CheckIcon size={12} /> : <div style={{width: 5, height: 5, borderRadius: "50%", backgroundColor: current ? accentColor : "#B3B8C0"}} />}
+              </div>
+              {label}
+              {current ? <span style={{marginLeft: "auto", fontSize: 11, color: "#8A96BC"}}>进行中</span> : null}
+              {done ? <span style={{marginLeft: "auto", fontSize: 11, color: "#8A96BC"}}>完成</span> : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export const BrowserCard: React.FC<{
   src: string;
   secondarySrc?: string;
+  states?: ScreenState[];
   swapAt?: number;
+  cursorMoves?: CursorMove[];
+  overlay?: "template" | "prompt" | "generating";
+  overlayFrom?: number;
+  settled?: boolean;
   accentColor: string;
   cameraIntensity: number;
-  annotation: AnnotationSpec;
+  annotation?: AnnotationSpec;
+  annotations?: AnnotationSpec[];
   status?: string;
   statusFrom?: number;
   showPointer: boolean;
 }> = ({
   src,
   secondarySrc,
+  states = [],
   swapAt = 70,
+  cursorMoves,
+  overlay,
+  overlayFrom = 0,
+  settled = false,
   accentColor,
   cameraIntensity,
   annotation,
+  annotations = [],
   status,
   statusFrom = 70,
   showPointer,
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const enter = spring({frame, fps, config: {damping: 200}});
-  const floatY = Math.sin((frame / fps) * 0.8) * 4 * cameraIntensity;
+  const enter = settled ? 1 : spring({frame, fps, config: {damping: 200}});
+  const floatY = settled ? 0 : Math.sin((frame / fps) * 0.8) * 4 * cameraIntensity;
   const secondOpacity = secondarySrc
     ? interpolate(frame, [swapAt, swapAt + 16], [0, 1], clamp)
     : 0;
@@ -430,7 +656,9 @@ const BrowserCard: React.FC<{
         top: 170,
         width: 1320,
         transformStyle: "preserve-3d",
-        transform: `translate3d(${(1 - enter) * 90}px, ${(1 - enter) * 60 + floatY}px, ${(1 - enter) * -140}px) rotateY(${-5 * cameraIntensity - (1 - enter) * 7}deg) rotateX(${1.5 * cameraIntensity}deg)`,
+        transform: settled
+          ? "none"
+          : `translate3d(${(1 - enter) * 90}px, ${(1 - enter) * 60 + floatY}px, ${(1 - enter) * -140}px) rotateY(${-5 * cameraIntensity - (1 - enter) * 7}deg) rotateX(${1.5 * cameraIntensity}deg)`,
       }}
     >
       <div
@@ -480,30 +708,51 @@ const BrowserCard: React.FC<{
           {["#FF8A7A", "#F5C96A", "#72CDA9"].map((color) => (
             <div key={color} style={{width: 10, height: 10, borderRadius: "50%", backgroundColor: color}} />
           ))}
-          <div style={{marginLeft: 14, color: "#65718A", fontSize: 14, fontWeight: 600}}>iworkmate · 演示文稿制作</div>
+          <div style={{marginLeft: 14, color: "#65718A", fontSize: 14, fontWeight: 600}}>iWorkMate · 演示文稿制作</div>
           <div style={{marginLeft: "auto", color: "#9AA5B9", fontSize: 12, letterSpacing: 1.2}}>REAL WORKFLOW</div>
         </div>
         <div style={{position: "relative", width: 1320, height: 754, overflow: "hidden"}}>
           <Img
             src={staticFile(src)}
-            alt="iworkmate 真实操作界面"
-            style={{width: "100%", height: "100%", objectFit: "cover"}}
+            alt="iWorkMate 真实操作界面"
+            style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "fill"}}
           />
           {secondarySrc ? (
             <Img
               src={staticFile(secondarySrc)}
-              alt="页数设置为 10 页"
-              style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: secondOpacity}}
+              alt="操作后的 iWorkMate 界面"
+              style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "fill", opacity: secondOpacity}}
             />
           ) : null}
-          <Callout spec={annotation} accentColor={accentColor} />
+          {states.map((state) => (
+            <Img
+              key={state.src}
+              src={staticFile(state.src)}
+              alt="点击后的 iWorkMate 界面状态"
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "fill",
+                opacity: interpolate(frame, [state.from, state.from + 5], [0, 1], clamp),
+              }}
+            />
+          ))}
+          {overlay ? <ProductOverlay kind={overlay} from={overlayFrom} accentColor={accentColor} /> : null}
+          {annotation ? <Callout spec={annotation} accentColor={accentColor} /> : null}
+          {annotations.map((spec) => (
+            <Callout key={spec.label} spec={spec} accentColor={accentColor} />
+          ))}
           {showPointer ? (
             <Cursor
-              targetX={annotation.cursorX}
-              targetY={annotation.cursorY}
-              startFrame={annotation.cursorStart}
-              endFrame={annotation.cursorEnd}
-              clickFrame={annotation.cursorClick}
+              moves={cursorMoves ?? (annotation ? [{
+                x: annotation.cursorX,
+                y: annotation.cursorY,
+                start: annotation.cursorStart,
+                end: annotation.cursorEnd,
+                click: annotation.cursorClick,
+              }] : [])}
               accentColor={accentColor}
             />
           ) : null}
@@ -749,7 +998,7 @@ const ResultScene: React.FC<{
   props: IworkmatePptTutorialProps;
 }> = ({props}) => {
   const frame = useCurrentFrame();
-  const step = props.steps[6];
+  const step = props.steps[7];
   const titleEnter = interpolate(frame, [5, 32], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
   const coverLeft = interpolate(frame, [0, 110, 165], [420, 420, 90], {...clamp, easing: Easing.inOut(Easing.cubic)});
   const coverTop = interpolate(frame, [0, 110, 165], [255, 255, 350], {...clamp, easing: Easing.inOut(Easing.cubic)});
@@ -840,13 +1089,13 @@ const SoundEffects: React.FC<{
   whooshPath: string;
   popPath: string;
 }> = ({volume, whooshPath, popPath}) => {
-  const pops = [48, 198, 378, 575, 970, 1285, 1510, 1970];
+  const pops = [48, 196, 366, 424, 550, 620, 1046, 1285, 1478, 1690, 2150];
 
   return (
     <>
       {SCENES.map((scene, index) => (
         <Sequence key={scene.from} layout="none" from={scene.from + 3} durationInFrames={Math.min(70, scene.duration - 3)}>
-          <Audio src={staticFile(whooshPath)} volume={volume * (index === 0 ? 0.2 : 0.12)} />
+          <Audio src={staticFile(whooshPath)} volume={volume * (index === 0 ? 0.2 : index >= 1 && index <= 5 ? 0.025 : 0.12)} />
         </Sequence>
       ))}
       {pops.map((from) => (
@@ -872,19 +1121,24 @@ export const IworkmatePptTutorial: React.FC<IworkmatePptTutorialProps> = (props)
     >
       <TutorialBackground backgroundColor={props.backgroundColor} accentColor={props.accentColor} secondaryColor={props.secondaryColor} />
 
+      {props.enableVoiceover ? <VoiceoverLayer /> : null}
+
       <Sequence durationInFrames={SCENES[0].duration}>
-        <SceneShell index={0} duration={SCENES[0].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
+        <SceneShell index={0} duration={SCENES[0].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor} partner>
           <CoverScene props={props} />
         </SceneShell>
       </Sequence>
 
       <Sequence from={SCENES[1].from} durationInFrames={SCENES[1].duration}>
-        <SceneShell index={1} duration={SCENES[1].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
+        <SceneShell index={1} duration={SCENES[1].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor} fade={false}>
           <SceneCopy step={props.steps[1]} index={1} accentColor={props.accentColor} textColor={props.textColor} mutedColor={props.mutedColor}>
             <TipPills items={["首页新建", "选择「演示」"]} accentColor={props.accentColor} />
           </SceneCopy>
           <BrowserCard
             src={props.images.home}
+            secondarySrc={props.images.pagesAuto}
+            swapAt={80}
+            settled
             accentColor={props.accentColor}
             cameraIntensity={props.cameraIntensity}
             annotation={props.toolAnnotation}
@@ -896,65 +1150,103 @@ export const IworkmatePptTutorial: React.FC<IworkmatePptTutorialProps> = (props)
       </Sequence>
 
       <Sequence from={SCENES[2].from} durationInFrames={SCENES[2].duration}>
-        <SceneShell index={2} duration={SCENES[2].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
+        <SceneShell index={2} duration={SCENES[2].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor} fade={false}>
           <SceneCopy step={props.steps[2]} index={2} accentColor={props.accentColor} textColor={props.textColor} mutedColor={props.mutedColor}>
-            <TipPills items={["自动", "→", "10 页"]} accentColor={props.accentColor} delay={78} />
+            <TipPills items={["自动", "→", "10 页"]} accentColor={props.accentColor} delay={132} />
           </SceneCopy>
           <BrowserCard
             src={props.images.pagesAuto}
-            secondarySrc={props.pagesCursorOnAuto ? undefined : props.images.pagesTen}
-            swapAt={78}
+            states={[
+              {src: props.images.pagesMenu, from: 68},
+              {src: props.images.pagesTen, from: 126},
+            ]}
+            cursorMoves={[
+              {x: 26.7, y: 37.1, start: 18, end: 56, click: 66},
+              {x: 25.7, y: 51.6, start: 84, end: 114, click: 124},
+            ]}
+            settled
             accentColor={props.accentColor}
             cameraIntensity={props.cameraIntensity}
             annotation={props.pagesAnnotation}
             status="页数：自动 → 10 页"
-            statusFrom={94}
+            statusFrom={134}
             showPointer={props.showPointer}
           />
         </SceneShell>
       </Sequence>
 
       <Sequence from={SCENES[3].from} durationInFrames={SCENES[3].duration}>
-        <SceneShell index={3} duration={SCENES[3].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
+        <SceneShell index={3} duration={SCENES[3].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor} fade={false}>
           <SceneCopy step={props.steps[3]} index={3} accentColor={props.accentColor} textColor={props.textColor} mutedColor={props.mutedColor}>
             <TipPills items={["统一版式", "贴合汇报场景"]} accentColor={props.accentColor} delay={85} />
           </SceneCopy>
           <BrowserCard
-            src={props.images.template}
+            src={props.images.pagesTen}
+            states={[{src: props.images.template, from: 76}]}
+            cursorMoves={[
+              {x: 36.0, y: 37.1, start: 24, end: 60, click: 70},
+              {x: 49.2, y: 45.7, start: 90, end: 130, click: 140},
+            ]}
+            settled
             accentColor={props.accentColor}
             cameraIntensity={props.cameraIntensity}
             annotation={props.templateAnnotation}
             status="已选：上海电气新版汇报模板"
-            statusFrom={112}
+            statusFrom={150}
             showPointer={props.showPointer}
           />
         </SceneShell>
       </Sequence>
 
       <Sequence from={SCENES[4].from} durationInFrames={SCENES[4].duration}>
-        <SceneShell index={4} duration={SCENES[4].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
+        <SceneShell index={4} duration={SCENES[4].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor} fade={false}>
           <SceneCopy step={props.steps[4]} index={4} accentColor={props.accentColor} textColor={props.textColor} mutedColor={props.mutedColor}>
             <TipPills items={["汇报对象", "10 页结构", "真实数据", "排版要求"]} accentColor={props.accentColor} delay={55} />
           </SceneCopy>
-          <BrowserCard
-            src={props.images.prompt}
-            accentColor={props.accentColor}
-            cameraIntensity={props.cameraIntensity}
-            annotation={props.promptAnnotation}
-            status="对象、结构、数据与版式都已说明"
-            statusFrom={82}
-            showPointer={props.showPointer}
-          />
+          {(() => {
+            const promptBase = (
+              <BrowserCard
+                src={props.images.pagesTen}
+                states={[{src: props.images.prompt, from: 30}]}
+                cursorMoves={[{x: 68.2, y: 69.6, start: 315, end: 350, click: 356}]}
+                settled
+                accentColor={props.accentColor}
+                cameraIntensity={props.cameraIntensity}
+                status="对象、结构、数据与版式都已说明"
+                statusFrom={320}
+                showPointer={props.showPointer}
+              />
+            );
+
+            return props.promptZoom === "card" ? (
+              <PromptCardScene
+                base={promptBase}
+                centerX={1200}
+                accentColor={props.accentColor}
+                textColor={props.textColor}
+                mutedColor={props.mutedColor}
+              />
+            ) : (
+              <PromptZoomScene
+                base={promptBase}
+                win={{left: 600, top: 96, width: 1186, height: 744}}
+                accentColor={props.accentColor}
+                textColor={props.textColor}
+                mutedColor={props.mutedColor}
+              />
+            );
+          })()}
         </SceneShell>
       </Sequence>
 
       <Sequence from={SCENES[5].from} durationInFrames={SCENES[5].duration}>
-        <SceneShell index={5} duration={SCENES[5].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
+        <SceneShell index={5} duration={SCENES[5].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor} fade={false}>
           <SceneCopy step={props.steps[5]} index={5} accentColor={props.accentColor} textColor={props.textColor} mutedColor={props.mutedColor}>
             <GenerationSteps accentColor={props.accentColor} mutedColor={props.mutedColor} />
           </SceneCopy>
           <BrowserCard
             src={props.images.generating}
+            settled
             accentColor={props.accentColor}
             cameraIntensity={props.cameraIntensity}
             annotation={props.generationAnnotation}
@@ -966,18 +1258,38 @@ export const IworkmatePptTutorial: React.FC<IworkmatePptTutorialProps> = (props)
       </Sequence>
 
       <Sequence from={SCENES[6].from} durationInFrames={SCENES[6].duration}>
-        <SceneShell index={6} duration={SCENES[6].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
-          <ResultScene props={props} />
+        <SceneShell index={6} duration={SCENES[6].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor} fade={false}>
+          <SceneCopy step={props.steps[6]} index={6} accentColor={props.accentColor} textColor={props.textColor} mutedColor={props.mutedColor}>
+            <TipPills items={["结构说明", "检查通过", "可下载 PPTX"]} accentColor={props.accentColor} delay={40} />
+          </SceneCopy>
+          <BrowserCard
+            src={props.images.editor}
+            settled
+            accentColor={props.accentColor}
+            cameraIntensity={props.cameraIntensity}
+            annotation={props.resultAnnotation}
+            status="已生成：2027年度部门预算评审汇报.pptx"
+            statusFrom={140}
+            showPointer={props.showPointer}
+            cursorMoves={[{x: 87.6, y: 71.8, start: 60, end: 120, click: 128}]}
+          />
         </SceneShell>
       </Sequence>
 
       <Sequence from={SCENES[7].from} durationInFrames={SCENES[7].duration}>
         <SceneShell index={7} duration={SCENES[7].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
+          <ResultScene props={props} />
+        </SceneShell>
+      </Sequence>
+
+      <Sequence from={SCENES[8].from} durationInFrames={SCENES[8].duration}>
+        <SceneShell index={8} duration={SCENES[8].duration} productName={props.productName} accentColor={props.accentColor} textColor={props.textColor}>
           <SummaryScene props={props} />
         </SceneShell>
       </Sequence>
 
       {props.enableSfx ? <SoundEffects volume={props.soundVolume} whooshPath={props.whooshPath} popPath={props.popPath} /> : null}
+      {props.enableSubtitles ? <SubtitleLayer /> : null}
     </AbsoluteFill>
   );
 };

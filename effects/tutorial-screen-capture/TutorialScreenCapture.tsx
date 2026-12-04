@@ -9,7 +9,6 @@ import {
   interpolate,
   staticFile,
   useCurrentFrame,
-  useVideoConfig,
 } from "remotion";
 import type {
   TutorialCallout,
@@ -192,7 +191,6 @@ const BrowserStage: React.FC<{
   mutedColor: string;
 }> = ({chapter, index, accentColor, inkColor, mutedColor}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
   const reveal = enter(frame, 10 + index * 2, 30);
   const scale = interpolate(reveal, [0, 1], [0.985, 1], clamp);
 

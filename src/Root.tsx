@@ -14,11 +14,20 @@ import { LayeredTypeScene } from "../effects/layered-type-scene";
 import { ObsidianGoldLogo } from "../effects/obsidian-gold-logo";
 import { ArtDecoTitle } from "../effects/art-deco-title";
 import { GoldFrameGallery } from "../effects/gold-frame-gallery";
-import { IworkmatePptTutorial } from "../effects/iworkmate-ppt-tutorial";
+import {
+  IworkmatePptTutorial,
+  iworkmatePptTutorialDefaults,
+} from "../effects/iworkmate-ppt-tutorial";
 import {
   TutorialScreenCapture,
   tutorialScreenCaptureDefaults,
 } from "../effects/tutorial-screen-capture";
+import {
+  TutorialDeck,
+  tutorialDeckDefaults,
+  tutorialDeckTotalFrames,
+} from "../effects/tutorial-deck";
+import { PromptZoomDemo } from "../effects/iworkmate-ppt-tutorial/PromptZoomDemo";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -376,146 +385,36 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="IworkmatePptTutorial"
           component={IworkmatePptTutorial}
-          durationInFrames={2100}
+          durationInFrames={2280}
           fps={30}
           width={1920}
           height={1080}
-          defaultProps={{
-            productName: "Motion Effects",
-            videoTitle: "Build a Presentation\nwith a Clear Workflow",
-            videoSubtitle: "A generic walkthrough from setup to review,\nusing a reusable Remotion composition.",
-            closingTitle: "A complete, reusable presentation workflow",
-            closingSubtitle: "Configure the scene, replace the demo asset, and customize the copy for your own project.",
-            steps: [{
-              shortTitle: "Intro",
-              eyebrow: "PPT TUTORIAL",
-              title: "Build a presentation",
-              description: "A reusable walkthrough scene",
-            }, {
-              shortTitle: "Choose a tool",
-              eyebrow: "SELECT TOOL",
-              title: "Choose a workflow\nand get started",
-              description: "Use the generic demo screen as a placeholder for your own product setup.",
-            }, {
-              shortTitle: "Set the scope",
-              eyebrow: "SET PAGE COUNT",
-              title: "Define page count\nand structure",
-              description: "Adjust the annotation and timing to match your own interface.",
-            }, {
-              shortTitle: "Pick a template",
-              eyebrow: "CHOOSE TEMPLATE",
-              title: "Choose a visual\ntemplate",
-              description: "Replace the demo image and colors with assets from your project.",
-            }, {
-              shortTitle: "Write the brief",
-              eyebrow: "DESCRIBE YOUR NEEDS",
-              title: "Explain the goal\nin one pass",
-              description: "Update the copy to describe the content and structure you need.",
-            }, {
-              shortTitle: "Generate the pages",
-              eyebrow: "GENERATE",
-              title: "Watch the layout\ncome together",
-              description: "Use this section to demonstrate generation, loading, or transition states.",
-            }, {
-              shortTitle: "Review",
-              eyebrow: "REVIEW THE RESULT",
-              title: "Check the cover,\ncharts and data",
-              description: "Use the generic screen to demonstrate review and quality checks.",
-            }, {
-              shortTitle: "Export",
-              eyebrow: "EXPORT",
-              title: "Export when ready",
-              description: "Repeat the workflow with your own assets",
-            }],
-            images: {
-              home: "assets/demo/workflow-screen.svg",
-              pagesAuto: "assets/demo/workflow-screen.svg",
-              pagesTen: "assets/demo/workflow-screen.svg",
-              template: "assets/demo/workflow-screen.svg",
-              prompt: "assets/demo/workflow-screen.svg",
-              generating: "assets/demo/workflow-screen.svg",
-              cover: "assets/demo/workflow-screen.svg",
-              data: "assets/demo/workflow-screen.svg",
-            },
-            accentColor: "#3157D5",
-            secondaryColor: "#49A98C",
-            textColor: "#17233F",
-            mutedColor: "#64718B",
-            backgroundColor: "#F5F7FC",
-            cameraIntensity: 1,
-            showPointer: true,
-            enableSfx: true,
-            soundVolume: 0.8,
-            whooshPath: "assets/audio/sfx/fast-whoosh-transition.mp3",
-            popPath: "assets/audio/sfx/explainer-light-pop.mp3",
-            toolAnnotation: {
-              x: 27.6,
-              y: 42.4,
-              width: 4.9,
-              height: 5,
-              from: 48,
-              label: "Choose a tool",
-              cursorX: 31.3,
-              cursorY: 45,
-              cursorStart: 24,
-              cursorEnd: 70,
-              cursorClick: 76,
-            },
-            pagesAnnotation: {
-              x: 60.7,
-              y: 34.2,
-              width: 10.5,
-              height: 8.8,
-              from: 38,
-              label: "Set page count",
-              cursorX: 65.4,
-              cursorY: 38.2,
-              cursorStart: 20,
-              cursorEnd: 68,
-              cursorClick: 76,
-            },
-            pagesCursorOnAuto: true,
-            templateAnnotation: {
-              x: 35.6,
-              y: 46.5,
-              width: 14,
-              height: 18.5,
-              from: 62,
-              label: "Choose a template",
-              cursorX: 42.2,
-              cursorY: 55,
-              cursorStart: 30,
-              cursorEnd: 92,
-              cursorClick: 101,
-            },
-            promptAnnotation: {
-              x: 20.7,
-              y: 15.2,
-              width: 67.5,
-              height: 45.5,
-              from: 38,
-              to: 246,
-              label: "Describe the goal",
-              cursorX: 86.2,
-              cursorY: 62,
-              cursorStart: 205,
-              cursorEnd: 275,
-              cursorClick: 284,
-            },
-            generationAnnotation: {
-              x: 22.2,
-              y: 31.5,
-              width: 73.5,
-              height: 17,
-              from: 32,
-              label: "Generate",
-              cursorX: 0,
-              cursorY: 0,
-              cursorStart: 9999,
-              cursorEnd: 9999,
-              cursorClick: 9999,
-            },
-          }}
+          defaultProps={iworkmatePptTutorialDefaults}
+        />
+      </Folder>
+      <Folder name="Tutorial-Deck">
+        <Composition
+          id="TutorialDeck"
+          component={TutorialDeck}
+          durationInFrames={tutorialDeckTotalFrames(
+            tutorialDeckDefaults.scenes,
+          )}
+          fps={30}
+          width={1920}
+          height={1080}
+          defaultProps={tutorialDeckDefaults}
+        />
+      </Folder>
+
+      <Folder name="Prompt-Zoom">
+        <Composition
+          id="PromptZoomDemo"
+          component={PromptZoomDemo}
+          durationInFrames={300}
+          fps={30}
+          width={1920}
+          height={1080}
+          defaultProps={{ variant: "camera" as const }}
         />
       </Folder>
 
