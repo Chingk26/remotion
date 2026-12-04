@@ -351,9 +351,11 @@ const Callout: React.FC<{
   }
 
   const from = callout.from;
-  const to = callout.to ?? Number.POSITIVE_INFINITY;
   const enterProgress = enter(frame, from, 18);
-  const exitProgress = interpolate(frame, [to - 12, to], [0, 1], clamp);
+  const exitProgress =
+    callout.to === undefined
+      ? 0
+      : interpolate(frame, [callout.to - 12, callout.to], [0, 1], clamp);
   const opacity = Math.max(0, enterProgress - exitProgress);
 
   const cursor = callout.cursor;
